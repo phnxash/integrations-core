@@ -23,11 +23,11 @@ jobs:
       - name: Lint (ddev)
         run: ddev --no-interactive test --lint postgres
       - name: Tests with the fix
-        run: ddev --no-interactive test postgres:py3.13-17.0-UTF8 --pytest-args='-k "test_config or test_relationsmanager"'
+        run: ddev --no-interactive test postgres --envs py3.13-17.0-UTF8 --pytest-args='-k "test_config or test_relationsmanager"'
       - name: New test without the fix (should fail)
         run: |
           git checkout HEAD~2 -- postgres/datadog_checks
-          if ddev --no-interactive test postgres:py3.13-17.0-UTF8 --pytest-args='-k relations_validation_error_message'; then
+          if ddev --no-interactive test postgres --envs py3.13-17.0-UTF8 --pytest-args='-k relations_validation_error_message'; then
             echo "UNEXPECTED: passed without the fix"; exit 1
           else
             echo "OK: fails without the fix"
