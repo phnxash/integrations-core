@@ -26,7 +26,9 @@ jobs:
         run: ddev --no-interactive test postgres --envs py3.13-17.0-UTF8 --pytest-args='-k "test_config or test_relationsmanager"'
       - name: New test without the fix (should fail)
         run: |
-          git checkout HEAD~2 -- postgres/datadog_checks
+          git fetch -q --depth 1 origin 883b4447c5a1b703c97668e7b2889ad08b0a665b
+          git checkout 883b4447c5a1b703c97668e7b2889ad08b0a665b -- postgres/datadog_checks
+          git diff --stat HEAD -- postgres/datadog_checks
           if ddev --no-interactive test postgres --envs py3.13-17.0-UTF8 --pytest-args='-k relations_validation_error_message'; then
             echo "UNEXPECTED: passed without the fix"; exit 1
           else
