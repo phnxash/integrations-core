@@ -1,0 +1,34 @@
+name: tmp-check
+on:
+  push:
+    branches: [tmp/check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install ddev
+        run: |
+          pip install -q -e "./datadog_checks_dev[cli]" -e ./ddev
+          ddev config set repos.core "$GITHUB_WORKSPACE"
+          ddev config set repo core
+      - name: Lint (ddev)
+        run: ddev --no-interactive test --lint postgres
+      - name: Tests with the fix
+        run: ddev --no-interactive test postgres:py3.13-17.0-UTF8 --pytest-args='-k "test_config or test_relationsmanager"'
+      - name: New test without the fix (should fail)
+        run: |
+          git checkout HEAD~2 -- postgres/datadog_checks
+          if ddev --no-interactive test postgres:py3.13-17.0-UTF8 --pytest-args='-k relations_validation_error_message'; then
+            echo "UNEXPECTED: passed without the fix"; exit 1
+          else
+            echo "OK: fails without the fix"
+          fi
